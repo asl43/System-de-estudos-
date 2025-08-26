@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Organização de Estudos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .tab-button {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab-button:hover {
+            background: #e9ecef;
+        }
+
+        .tab-button.active {
+            background: white;
+            border-bottom-color: #4facfe;
+            color: #4facfe;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 30px;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #4facfe;
+            box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.1);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: transform 0.2s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(79, 172, 254, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+
+        .card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #4facfe;
+            transition: transform 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .card h3 {
+            color: #495057;
+            margin-bottom: 10px;
+        }
+
+        .card-actions {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .progress-bar {
+            background: #e9ecef;
+            border-radius: 10px;
+            height: 20px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            height: 100%;
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .status-ativo {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-concluido {
+            background: #cce7ff;
+            color: #004085;
+        }
+
+        .status-atrasado {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #28a745;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            z-index: 1000;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .date-info {
+            font-size: 14px;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+            
+            .header {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .tab-content {
+                padding: 20px;
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 Sistema de Organização de Estudos</h1>
+            <p>Organize seus cursos, anotações e lembretes em um só lugar</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-button active" onclick="showTab('anotacoes')">📝 Anotações</button>
+            <button class="tab-button" onclick="showTab('cursos')">🎓 Cursos</button>
+            <button class="tab-button" onclick="showTab('lembretes')">⏰ Lembretes</button>
+            <button class="tab-button" onclick="showTab('dashboard')">📊 Dashboard</button>
+        </div>
+
+        <!-- Aba Anotações -->
+        <div id="anotacoes" class="tab-content active">
+            <h2>Minhas Anotações</h2>
+            
+            <form id="anotacaoForm">
+                <div class="form-group">
+                    <label for="tituloAnotacao">Título da Anotação:</label>
+                    <input type="text" id="tituloAnotacao" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="conteudoAnotacao">Conteúdo:</label>
+                    <textarea id="conteudoAnotacao" rows="5" required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="categoriaAnotacao">Categoria:</label>
+                    <input type="text" id="categoriaAnotacao" placeholder="Ex: JavaScript, Marketing, etc.">
+                </div>
+                
+                <button type="submit" class="btn">Salvar Anotação</button>
+            </form>
+
+            <div id="listaAnotacoes" class="grid" style="margin-top: 30px;"></div>
+        </div>
+
+        <!-- Aba Cursos -->
+        <div id="cursos" class="tab-content">
+            <h2>Meus Cursos Online</h2>
+            
+            <form id="cursoForm">
+                <div class="form-group">
+                    <label for="nomeCurso">Nome do Curso:</label>
+                    <input type="text" id="nomeCurso" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="plataformaCurso">Plataforma:</label>
+                    <input type="text" id="plataformaCurso" placeholder="Ex: Udemy, Coursera, YouTube, etc.">
+                </div>
+                
+                <div class="form-group">
+                    <label for="dataInicio">Data de Início:</label>
+                    <input type="date" id="dataInicio" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="dataFim">Data Prevista de Conclusão:</label>
+                    <input type="date" id="dataFim" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="totalAulas">Total de Aulas/Módulos:</label>
+                    <input type="number" id="totalAulas" min="1" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="aulasAssistidas">Aulas Assistidas:</label>
+                    <input type="number" id="aulasAssistidas" min="0" value="0">
+                </div>
+                
+                <button type="submit" class="btn">Adicionar Curso</button>
+            </form>
+
+            <div id="listaCursos" class="grid" style="margin-top: 30px;"></div>
+        </div>
+
+        <!-- Aba Lembretes -->
+        <div id="lembretes" class="tab-content">
+            <h2>Lembretes e Datas Importantes</h2>
+            
+            <form id="lembreteForm">
+                <div class="form-group">
+                    <label for="tituloLembrete">Título do Lembrete:</label>
+                    <input type="text" id="tituloLembrete" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="descricaoLembrete">Descrição:</label>
+                    <textarea id="descricaoLembrete" rows="3"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="dataLembrete">Data:</label>
+                    <input type="datetime-local" id="dataLembrete" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="tipoLembrete">Tipo:</label>
+                    <select id="tipoLembrete">
+                        <option value="estudo">Sessão de Estudo</option>
+                        <option value="prova">Prova/Avaliação</option>
+                        <option value="entrega">Entrega de Projeto</option>
+                        <option value="aula">Aula ao Vivo</option>
+                        <option value="outros">Outros</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn">Criar Lembrete</button>
+            </form>
+
+            <div id="listaLembretes" class="grid" style="margin-top: 30px;"></div>
+        </div>
+
+        <!-- Aba Dashboard -->
+        <div id="dashboard" class="tab-content">
+            <h2>Dashboard - Visão Geral</h2>
+            
+            <div class="grid">
+                <div class="card">
+                    <h3>📚 Estatísticas de Estudos</h3>
+                    <p><strong id="totalCursos">0</strong> cursos cadastrados</p>
+                    <p><strong id="cursosAtivos">0</strong> cursos em andamento</p>
+                    <p><strong id="cursosConcluidos">0</strong> cursos concluídos</p>
+                </div>
+                
+                <div class="card">
+                    <h3>📝 Anotações</h3>
+                    <p><strong id="totalAnotacoes">0</strong> anotações salvas</p>
+                </div>
+                
+                <div class="card">
+                    <h3>⏰ Próximos Lembretes</h3>
+                    <div id="proximosLembretes"></div>
+                </div>
+            </div>
+            
+            <div class="card" style="margin-top: 20px;">
+                <h3>🏆 Progresso Geral dos Cursos</h3>
+                <div id="progressoGeral"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="notification" class="notification"></div>
+
+    <script>
+        // Dados armazenados na memória
+        let anotacoes = JSON.parse(localStorage.getItem('anotacoes') || '[]');
+        let cursos = JSON.parse(localStorage.getItem('cursos') || '[]');
+        let lembretes = JSON.parse(localStorage.getItem('lembretes') || '[]');
+
+        // Funções de navegação
+        function showTab(tabName) {
+            // Esconder todas as abas
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Mostrar aba selecionada
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+            
+            // Atualizar dashboard se necessário
+            if (tabName === 'dashboard') {
+                atualizarDashboard();
+            }
+        }
+
+        // Funções de notificação
+        function mostrarNotificacao(mensagem, tipo = 'success') {
+            const notification = document.getElementById('notification');
+            notification.textContent = mensagem;
+            notification.style.background = tipo === 'success' ? '#28a745' : '#dc3545';
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Funções para Anotações
+        document.getElementById('anotacaoForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const anotacao = {
+                id: Date.now(),
+                titulo: document.getElementById('tituloAnotacao').value,
+                conteudo: document.getElementById('conteudoAnotacao').value,
+                categoria: document.getElementById('categoriaAnotacao').value,
+                dataCriacao: new Date().toISOString()
+            };
+            
+            anotacoes.push(anotacao);
+            salvarDados();
+            renderizarAnotacoes();
+            this.reset();
+            mostrarNotificacao('Anotação salva com sucesso!');
+        });
+
+        function renderizarAnotacoes() {
+            const lista = document.getElementById('listaAnotacoes');
+            lista.innerHTML = '';
+            
+            anotacoes.forEach(anotacao => {
+                const div = document.createElement('div');
+                div.className = 'card';
+                div.innerHTML = `
+                    <h3>${anotacao.titulo}</h3>
+                    ${anotacao.categoria ? `<span class="status-badge status-ativo">${anotacao.categoria}</span>` : ''}
+                    <p>${anotacao.conteudo}</p>
+                    <div class="date-info">Criado em: ${new Date(anotacao.dataCriacao).toLocaleDateString('pt-BR')}</div>
+                    <div class="card-actions">
+                        <button class="btn btn-small btn-danger" onclick="excluirAnotacao(${anotacao.id})">Excluir</button>
+                    </div>
+                `;
+                lista.appendChild(div);
+            });
+        }
+
+        function excluirAnotacao(id) {
+            anotacoes = anotacoes.filter(a => a.id !== id);
+            salvarDados();
+            renderizarAnotacoes();
+            mostrarNotificacao('Anotação excluída!');
+        }
+
+        // Funções para Cursos
+        document.getElementById('cursoForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const curso = {
+                id: Date.now(),
+                nome: document.getElementById('nomeCurso').value,
+                plataforma: document.getElementById('plataformaCurso').value,
+                dataInicio: document.getElementById('dataInicio').value,
+                dataFim: document.getElementById('dataFim').value,
+                totalAulas: parseInt(document.getElementById('totalAulas').value),
+                aulasAssistidas: parseInt(document.getElementById('aulasAssistidas').value),
+                status: 'ativo'
+            };
+            
+            cursos.push(curso);
+            salvarDados();
+            renderizarCursos();
+            this.reset();
+            mostrarNotificacao('Curso adicionado com sucesso!');
+        });
+
+        function renderizarCursos() {
+            const lista = document.getElementById('listaCursos');
+            lista.innerHTML = '';
+            
+            cursos.forEach(curso => {
+                const progresso = (curso.aulasAssistidas / curso.totalAulas) * 100;
+                const hoje = new Date();
+                const dataFim = new Date(curso.dataFim);
+                let statusClass = 'status-ativo';
+                let statusText = 'Em Andamento';
+                
+                if (progresso >= 100) {
+                    statusClass = 'status-concluido';
+                    statusText = 'Concluído';
+                } else if (hoje > dataFim) {
+                    statusClass = 'status-atrasado';
+                    statusText = 'Atrasado';
+                }
+                
+                const div = document.createElement('div');
+                div.className = 'card';
+                div.innerHTML = `
+                    <h3>${curso.nome}</h3>
+                    <p><strong>Plataforma:</strong> ${curso.plataforma}</p>
+                    <span class="status-badge ${statusClass}">${statusText}</span>
+                    
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${progresso}%">
+                            ${Math.round(progresso)}%
+                        </div>
+                    </div>
+                    
+                    <p>Progresso: ${curso.aulasAssistidas}/${curso.totalAulas} aulas</p>
+                    <div class="date-info">
+                        Início: ${new Date(curso.dataInicio).toLocaleDateString('pt-BR')} | 
+                        Fim previsto: ${new Date(curso.dataFim).toLocaleDateString('pt-BR')}
+                    </div>
+                    
+                    <div class="card-actions">
+                        <button class="btn btn-small" onclick="atualizarProgresso(${curso.id})">Atualizar Progresso</button>
+                        <button class="btn btn-small btn-danger" onclick="excluirCurso(${curso.id})">Excluir</button>
+                    </div>
+                `;
+                lista.appendChild(div);
+            });
+        }
+
+        function atualizarProgresso(id) {
+            const novoProgresso = prompt('Quantas aulas você já assistiu?');
+            if (novoProgresso !== null) {
+                const curso = cursos.find(c => c.id === id);
+                if (curso) {
+                    curso.aulasAssistidas = Math.min(parseInt(novoProgresso), curso.totalAulas);
+                    salvarDados();
+                    renderizarCursos();
+                    mostrarNotificacao('Progresso atualizado!');
+                }
+            }
+        }
+
+        function excluirCurso(id) {
+            cursos = cursos.filter(c => c.id !== id);
+            salvarDados();
+            renderizarCursos();
+            mostrarNotificacao('Curso excluído!');
+        }
+
+        // Funções para Lembretes
+        document.getElementById('lembreteForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const lembrete = {
+                id: Date.now(),
+                titulo: document.getElementById('tituloLembrete').value,
+                descricao: document.getElementById('descricaoLembrete').value,
+                data: document.getElementById('dataLembrete').value,
+                tipo: document.getElementById('tipoLembrete').value
+            };
+            
+            lembretes.push(lembrete);
+            salvarDados();
+            renderizarLembretes();
+            this.reset();
+            mostrarNotificacao('Lembrete criado com sucesso!');
+        });
+
+        function renderizarLembretes() {
+            const lista = document.getElementById('listaLembretes');
+            lista.innerHTML = '';
+            
+            // Ordenar lembretes por data
+            const lembretesOrdenados = lembretes.sort((a, b) => new Date(a.data) - new Date(b.data));
+            
+            lembretesOrdenados.forEach(lembrete => {
+                const dataLembrete = new Date(lembrete.data);
+                const agora = new Date();
+                const isPassado = dataLembrete < agora;
+                
+                const div = document.createElement('div');
+                div.className = 'card';
+                div.style.borderLeftColor = isPassado ? '#dc3545' : '#4facfe';
+                div.innerHTML = `
+                    <h3>${lembrete.titulo}</h3>
+                    <span class="status-badge ${isPassado ? 'status-atrasado' : 'status-ativo'}">${lembrete.tipo}</span>
+                    <p>${lembrete.descricao}</p>
+                    <div class="date-info">
+                        📅 ${dataLembrete.toLocaleDateString('pt-BR')} às ${dataLembrete.toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'})}
+                        ${isPassado ? ' (Vencido)' : ''}
+                    </div>
+                    <div class="card-actions">
+                        <button class="btn btn-small btn-danger" onclick="excluirLembrete(${lembrete.id})">Excluir</button>
+                    </div>
+                `;
+                lista.appendChild(div);
+            });
+        }
+
+        function excluirLembrete(id) {
+            lembretes = lembretes.filter(l => l.id !== id);
+            salvarDados();
+            renderizarLembretes();
+            mostrarNotificação('Lembrete excluído!');
+        }
+
+        // Dashboard
+        function atualizarDashboard() {
+            document.getElementById('totalCursos').textContent = cursos.length;
+            
+            const cursosAtivos = cursos.filter(c => {
+                const progresso = (c.aulasAssistidas / c.totalAulas) * 100;
+                return progresso < 100;
+            }).length;
+            
+            const cursosConcluidos = cursos.filter(c => {
+                const progresso = (c.aulasAssistidas / c.totalAulas) * 100;
+                return progresso >= 100;
+            }).length;
+            
+            document.getElementById('cursosAtivos').textContent = cursosAtivos;
+            document.getElementById('cursosConcluidos').textContent = cursosConcluidos;
+            document.getElementById('totalAnotacoes').textContent = anotacoes.length;
+            
+            // Próximos lembretes
+            const agora = new Date();
+            const proximosLembretes = lembretes
+                .filter(l => new Date(l.data) > agora)
+                .sort((a, b) => new Date(a.data) - new Date(b.data))
+                .slice(0, 3);
+            
+            const divProximos = document.getElementById('proximosLembretes');
+            if (proximosLembretes.length === 0) {
+                divProximos.innerHTML = '<p>Nenhum lembrete próximo</p>';
+            } else {
+                divProximos.innerHTML = proximosLembretes.map(l => 
+                    `<p><strong>${l.titulo}</strong><br><small>${new Date(l.data).toLocaleDateString('pt-BR')}</small></p>`
+                ).join('');
+            }
+            
+            // Progresso geral
+            const divProgresso = document.getElementById('progressoGeral');
+            if (cursos.length === 0) {
+                divProgresso.innerHTML = '<p>Nenhum curso cadastrado ainda</p>';
+            } else {
+                divProgresso.innerHTML = cursos.map(curso => {
+                    const progresso = (curso.aulasAssistidas / curso.totalAulas) * 100;
+                    return `
+                        <div style="margin-bottom: 15px;">
+                            <p><strong>${curso.nome}</strong></p>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: ${progresso}%">
+                                    ${Math.round(progresso)}%
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        // Função para salvar dados
+        function salvarDados() {
+            localStorage.setItem('anotacoes', JSON.stringify(anotacoes));
+            localStorage.setItem('cursos', JSON.stringify(cursos));
+            localStorage.setItem('lembretes', JSON.stringify(lembretes));
+        }
+
+        // Verificar lembretes próximos (a cada minuto)
+        function verificarLembretes() {
+            const agora = new Date();
+            const proximaHora = new Date(agora.getTime() + 60 * 60 * 1000); // Próxima hora
+            
+            lembretes.forEach(lembrete => {
+                const dataLembrete = new Date(lembrete.data);
+                if (dataLembrete > agora && dataLembrete <= proximaHora) {
+                    mostrarNotificacao(`⏰ Lembrete: ${lembrete.titulo} em breve!`, 'success');
+                }
+            });
+        }
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function() {
+            renderizarAnotacoes();
+            renderizarCursos();
+            renderizarLembretes();
+            atualizarDashboard();
+            
+            // Verificar lembretes a cada minuto
+            setInterval(verificarLembretes, 60000);
+        });
+    </script>
+</body>
+</html>
